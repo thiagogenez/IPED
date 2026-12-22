@@ -40,7 +40,18 @@ Este registro e as provas dos bugs adiados estão preservados na branch `investi
 
 ## Issue existente #2940 — cache de regex
 
-Correção publicada para revisão no [PR upstream #2971](https://github.com/sepinf-inc/IPED/pull/2971), sem draft, relacionada à [issue #2940](https://github.com/sepinf-inc/IPED/issues/2940). Branch `fix/regex-cache-failure`, commit `cea9fc1`. O [PR #3 do fork](https://github.com/thiagogenez/IPED/pull/3) foi substituído pelo PR oficial; a branch de origem foi preservada. Publicação autorizada pelo usuário após a validação ampliada.
+**Aceita no upstream.** O [PR upstream #2971](https://github.com/sepinf-inc/IPED/pull/2971) foi aprovado e mergeado por wladimirleite em 22 de dezembro de 2026 (merge `8fbfde3`), fechando a [issue #2940](https://github.com/sepinf-inc/IPED/issues/2940). Commit original `cea9fc1`. O [PR #3 do fork](https://github.com/thiagogenez/IPED/pull/3) havia sido substituído pelo PR oficial. Publicação autorizada pelo usuário após a validação ampliada.
+
+Antes do merge, o mantenedor adicionou dois commits à branch:
+
+- `0ace5a7` — merge do master para resolver conflitos com o upgrade para Java 25. Do master ficaram a serialização Java no lugar de FST, o novo arquivo `regexAutomata-v2.cache` e a liberação dos autômatos após a união. Do PR ficaram as falhas de cache não fatais, a escrita em arquivo temporário com substituição atômica, a checagem de tamanhos e a publicação do cache apenas quando completo. O carregamento passou a tratar também `ClassNotFoundException`.
+- `3e85138` — limpeza de arquivos `regexAutomata-*.tmp` com mais de 24 horas no próximo salvamento, cobrindo processos encerrados durante a escrita. Inclui um teste novo.
+
+Segundo a revisão, a correção continua necessária após o upgrade: três dos dez testes originais falham no master com Java 25 (local de cache não gravável, `StackOverflowError` ao salvar e tamanho inválido causando `OutOfMemoryError`). Na branch final, os onze testes passam. Thiago agradeceu em [comentário no PR](https://github.com/sepinf-inc/IPED/pull/2971#issuecomment-7972234007).
+
+Após o merge, o `master` do fork foi sincronizado com o upstream e a branch `fix/regex-cache-failure` foi removida, local e no fork. A branch `validation/regex-cache-windows` foi mantida, pois a descrição do PR aponta para ela.
+
+Os números abaixo descrevem a validação original, em JDK 11, antes dos commits do mantenedor.
 
 Antes: dez testes, seis erros. Depois: dez testes sem falhas ou erros; incluindo validadores próximos, 71 testes passaram em Maven/JDK 11. Cache corrompido é reconstruído; gravação temporária e substituição atômica preservam o cache anterior; falhas do cache não impedem matching. SOE controlado no limite de serialização; outros erros fatais continuam propagando.
 
